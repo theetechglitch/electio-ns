@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voter Registration — 2026 Elections</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0A0E18;
+    --ink2: #131929;
+    --ink3: #1C2438;
+    --card: #16203A;
+    --accent: #3B82F6;
+    --accent2: #60A5FA;
+    --gold: #F59E0B;
+    --gold2: #FCD34D;
+    --text: #E2E8F4;
+    --muted: #64748B;
+    --border: rgba(59,130,246,0.15);
+    --green: #10B981;
+    --red: #EF4444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 0%, rgba(59,130,246,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 100%, rgba(245,158,11,0.06) 0%, transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+
+  /* Grid pattern overlay */
+  body::after {
+    content:'';
+    position:fixed; inset:0;
+    background-image: linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none; z-index:0;
+  }
+
+  .page { position:relative; z-index:1; display:flex; flex-direction:column; min-height:100vh; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,14,24,0.8);
+    backdrop-filter: blur(10px);
+    position:sticky; top:0; z-index:10;
+  }
+  .topbar-logo {
+    display:flex; align-items:center; gap:10px;
+  }
+  .topbar-dot {
+    width:10px; height:10px; border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; box-shadow: 0 0 10px var(--accent); }
+    50% { opacity:0.6; box-shadow: 0 0 20px var(--accent); }
+  }
+  .topbar-title { font-size:0.85rem; font-weight:700; letter-spacing:2px; color:var(--accent2); text-transform:uppercase; }
+  .topbar-badge {
+    background: rgba(59,130,246,0.12);
+    border: 1px solid var(--border);
+    border-radius:6px; padding:5px 12px;
+    font-size:0.75rem; color:var(--accent2);
+    letter-spacing:1px; text-transform:uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 56px 32px 40px;
+    max-width:1100px; margin:0 auto; width:100%;
+    animation: fadeUp 0.5s ease;
+  }
+  .hero-eyebrow {
+    font-family:'Crimson Pro', serif;
+    font-style:italic;
+    color:var(--gold);
+    font-size:1.1rem;
+    margin-bottom:12px;
+    letter-spacing:1px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight:800;
+    line-height:1.05;
+    color:var(--text);
+    margin-bottom:14px;
+  }
+  .hero h1 span { color:var(--accent2); }
+  .hero-sub {
+    font-family:'Crimson Pro', serif;
+    font-size:1.1rem;
+    color:var(--muted);
+    max-width:500px;
+    line-height:1.6;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    flex:1;
+    max-width:1100px; margin:0 auto; width:100%;
+    padding:0 32px 60px;
+    display:grid;
+    grid-template-columns: 1fr 380px;
+    gap:32px;
+    align-items:start;
+  }
+
+  @media(max-width:780px) {
+    .main { grid-template-columns:1fr; }
+    .topbar { padding:14px 20px; }
+    .hero { padding:40px 20px 28px; }
+    .main { padding:0 20px 48px; }
+  }
+
+  /* ── FORM CARD ── */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius:16px;
+    padding:36px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+  .form-card h2 {
+    font-size:1.2rem; font-weight:700;
+    color:var(--text);
+    margin-bottom:4px;
+  }
+  .form-card .fc-sub {
+    font-family:'Crimson Pro',serif;
+    color:var(--muted); font-size:0.92rem;
+    margin-bottom:28px;
+  }
+
+  .field { margin-bottom:18px; }
+  .field label {
+    display:block;
+    font-size:0.72rem; font-weight:700;
+    color:var(--muted);
+    letter-spacing:2px; text-transform:uppercase;
+    margin-bottom:7px;
+  }
+  .field input, .field select {
+    width:100%; padding:12px 16px;
+    background: var(--ink3);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'Syne', sans-serif;
+    font-size:0.92rem;
+    outline:none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+  }
+  .field input::placeholder { color:var(--muted); opacity:0.6; }
+
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+  .submit-btn {
+    width:100%; padding:14px;
+    background: linear-gradient(135deg, var(--accent) 0%, #2563EB 100%);
+    border:none; border-radius:10px;
+    color:#fff;
+    font-family:'Syne', sans-serif;
+    font-weight:700; font-size:1rem;
+    cursor:pointer; letter-spacing:0.5px;
+    margin-top:8px;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.25);
+  }
+  .submit-btn:hover { opacity:0.92; transform:translateY(-1px); box-shadow:0 8px 28px rgba(59,130,246,0.35); }
+  .submit-btn:active { transform:translateY(0); }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display:flex; flex-direction:column; gap:20px; animation: fadeUp 0.5s ease 0.2s both; }
+
+  /* Stats card */
+  .stats-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius:14px;
+    padding:24px;
+  }
+  .stats-card h3 {
+    font-size:0.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    color:var(--muted); margin-bottom:18px;
+  }
+  .stat-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .stat-row:last-child { border:none; }
+  .stat-label { font-size:0.88rem; color:var(--muted); font-family:'Crimson Pro',serif; font-size:1rem; }
+  .stat-value { font-size:1.5rem; font-weight:800; color:var(--accent2); }
+  .stat-value.green { color:var(--green); }
+
+  /* Registered list */
+  .list-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .list-header {
+    padding:18px 20px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--border);
+  }
+  .list-header h3 {
+    font-size:0.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    color:var(--muted);
+  }
+  .list-count {
+    background:rgba(59,130,246,0.15);
+    color:var(--accent2);
+    font-size:0.72rem; font-weight:700;
+    padding:3px 8px; border-radius:20px;
+  }
+
+  #voterList { max-height:340px; overflow-y:auto; }
+  #voterList::-webkit-scrollbar { width:4px; }
+  #voterList::-webkit-scrollbar-track { background:transparent; }
+  #voterList::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+  .voter-item {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    animation: slideIn 0.3s ease;
+    transition: background 0.15s;
+  }
+  .voter-item:hover { background:rgba(59,130,246,0.05); }
+  .voter-item:last-child { border:none; }
+  .vi-avatar {
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    background: linear-gradient(135deg, var(--accent), #2563EB);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:0.85rem; color:#fff;
+  }
+  .vi-info { flex:1; min-width:0; }
+  .vi-name { font-size:0.88rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vi-id { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .vi-status {
+    font-size:0.68rem; font-weight:700; letter-spacing:1px;
+    padding:3px 8px; border-radius:20px; text-transform:uppercase;
+    background:rgba(16,185,129,0.12); color:var(--green); flex-shrink:0;
+  }
+  .vi-status.voted { background:rgba(245,158,11,0.12); color:var(--gold2); }
+
+  .empty-list {
+    padding:32px 20px; text-align:center;
+    color:var(--muted); font-family:'Crimson Pro',serif;
+    font-style:italic; font-size:1rem;
+  }
+
+  /* Admin controls */
+  .admin-card {
+    background: var(--card);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius:14px;
+    padding:20px;
+  }
+  .admin-card h3 {
+    font-size:0.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    color:var(--gold); margin-bottom:14px;
+  }
+  .admin-input {
+    width:100%; padding:10px 14px;
+    background:var(--ink3); border:1px solid rgba(245,158,11,0.2);
+    border-radius:8px; color:var(--text);
+    font-family:'Syne',sans-serif; font-size:0.88rem; outline:none;
+    margin-bottom:10px;
+    transition: border-color 0.2s;
+  }
+  .admin-input:focus { border-color:var(--gold); }
+  .admin-btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .admin-btn {
+    flex:1; min-width:100px; padding:9px 12px;
+    border:none; border-radius:8px;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:0.78rem;
+    cursor:pointer; letter-spacing:0.5px; text-transform:uppercase;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .admin-btn:hover { opacity:0.85; transform:translateY(-1px); }
+  .admin-btn.primary { background:var(--gold); color:var(--ink); }
+  .admin-btn.danger { background:rgba(239,68,68,0.15); color:var(--red); border:1px solid rgba(239,68,68,0.3); }
+
+  /* Search */
+  .search-wrap { padding:12px 20px; border-bottom:1px solid var(--border); }
+  .search-input {
+    width:100%; padding:8px 12px;
+    background:var(--ink3); border:1px solid var(--border);
+    border-radius:6px; color:var(--text);
+    font-family:'Syne',sans-serif; font-size:0.82rem; outline:none;
+  }
+  .search-input:focus { border-color:var(--accent); }
+  .search-input::placeholder { color:var(--muted); opacity:0.6; }
+
+  /* Toast */
+  #toast {
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(16px);
+    background:var(--ink2); border:1px solid var(--accent);
+    color:var(--accent2); padding:11px 22px;
+    border-radius:40px; font-size:0.88rem; font-weight:600;
+    opacity:0; transition:opacity 0.3s, transform 0.3s;
+    pointer-events:none; z-index:999; white-space:nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.success { border-color:var(--green); color:var(--green); }
+  #toast.error { border-color:var(--red); color:var(--red); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateX(-10px); }
+    to   { opacity:1; transform:translateX(0); }
+  }
+
+  /* Export btn */
+  .export-btn {
+    width:100%; padding:10px;
+    background:transparent;
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--muted);
+    font-family:'Syne',sans-serif; font-size:0.82rem; font-weight:600;
+    cursor:pointer; letter-spacing:0.5px;
+    margin-top:10px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .export-btn:hover { border-color:var(--accent); color:var(--accent2); }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div class="page">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot"></div>
+      <span class="topbar-title">2026 Elections — Voter Registry</span>
+    </div>
+    <span class="topbar-badge">Admin Portal</span>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">Official Registration Portal</div>
+    <h1>Register <span>Eligible</span><br>Voters</h1>
+    <p class="hero-sub">Add community members to the electoral roll. Registered voters can then access the ballot system to cast their votes.</p>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Form -->
+    <div class="form-card">
+      <h2>New Voter Registration</h2>
+      <p class="fc-sub">Fill in the member's details below to register them for the 2026 election.</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label>First Name</label>
+          <input type="text" id="firstName" placeholder="e.g. Jane" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Last Name</label>
+          <input type="text" id="lastName" placeholder="e.g. Akinyi" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Member ID / Phone Number</label>
+        <input type="text" id="memberId" placeholder="e.g. 0712345678" autocomplete="off">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="">— Select —</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Year of Study / Role</label>
+          <input type="text" id="role" placeholder="e.g. Year 3 / Staff" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Department / Course</label>
+        <input type="text" id="department" placeholder="e.g. Education, Chemistry..." autocomplete="off">
+      </div>
+
+      <button class="submit-btn" onclick="registerVoter()">Register Voter →</button>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <!-- Stats -->
+      <div class="stats-card">
+        <h3>Registry Stats</h3>
+        <div class="stat-row">
+          <span class="stat-label">Total Registered</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Have Voted</span>
+          <span class="stat-value green" id="statVoted">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Pending Vote</span>
+          <span class="stat-value" id="statPending">0</span>
+        </div>
+        <button class="export-btn" onclick="exportCSV()">⬇ Export Registry as CSV</button>
+      </div>
+
+      <!-- Registered list -->
+      <div class="list-card">
+        <div class="list-header">
+          <h3>Registered Voters</h3>
+          <span class="list-count" id="listCount">0</span>
+        </div>
+        <div class="search-wrap">
+          <input class="search-input" type="text" placeholder="Search by name or ID…" oninput="filterList(this.value)">
+        </div>
+        <div id="voterList"><div class="empty-list">No voters registered yet.</div></div>
+      </div>
+
+      <!-- Admin -->
+      <div class="admin-card">
+        <h3>⚙ Admin Controls</h3>
+        <input class="admin-input" type="password" id="adminPin" placeholder="Enter admin PIN to unlock">
+        <div class="admin-btns">
+          <button class="admin-btn primary" onclick="adminAction('export')">Export</button>
+          <button class="admin-btn danger" onclick="adminAction('reset')">Clear Registry</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE KEY (shared with election system) ──────────────────────
+const ELECTION_KEY  = 'electionState2026';   // election votes/voters
+const REGISTRY_KEY  = 'voterRegistry2026';   // pre-registered roster
+
+// ── STATE ─────────────────────────────────────────────────────────
+let registry = loadRegistry();
+let electionState = loadElectionState();
+
+function loadRegistry() {
+  try { const r = localStorage.getItem(REGISTRY_KEY); if(r) return JSON.parse(r); } catch(e){}
+  return [];
+}
+function saveRegistry() {
+  try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry)); } catch(e){}
+}
+function loadElectionState() {
+  try { const r = localStorage.getItem(ELECTION_KEY); if(r) return JSON.parse(r); } catch(e){}
+  return { votes:{}, voters:[] };
+}
+
+// ── REGISTER VOTER ────────────────────────────────────────────────
+function registerVoter() {
+  const firstName  = document.getElementById('firstName').value.trim();
+  const lastName   = document.getElementById('lastName').value.trim();
+  const memberId   = document.getElementById('memberId').value.trim();
+  const gender     = document.getElementById('gender').value;
+  const role       = document.getElementById('role').value.trim();
+  const department = document.getElementById('department').value.trim();
+
+  if (!firstName || !lastName || !memberId) {
+    showToast('⚠ First name, last name and ID are required', 'error'); return;
+  }
+
+  const key = memberId.toLowerCase().replace(/\s+/g,'');
+  if (registry.find(v => v.key === key)) {
+    showToast('⚠ This ID is already registered', 'error'); return;
+  }
+
+  const voter = {
+    key,
+    name: `${firstName} ${lastName}`,
+    firstName, lastName,
+    memberId,
+    gender: gender || 'N/A',
+    role: role || 'N/A',
+    department: department || 'N/A',
+    registeredAt: new Date().toISOString()
+  };
+
+  registry.push(voter);
+  saveRegistry();
+
+  // Also add to election system's allowed voters list (pre-authorize)
+  // The election system checks its own voters array on submit
+  // We write to a shared whitelist key
+  const whitelist = loadWhitelist();
+  whitelist[key] = voter.name;
+  saveWhitelist(whitelist);
+
+  clearForm();
+  renderList();
+  updateStats();
+  showToast(`✓ ${voter.name} registered successfully`, 'success');
+}
+
+function loadWhitelist() {
+  try { const r = localStorage.getItem('voterWhitelist2026'); if(r) return JSON.parse(r); } catch(e){}
+  return {};
+}
+function saveWhitelist(wl) {
+  try { localStorage.setItem('voterWhitelist2026', JSON.stringify(wl)); } catch(e){}
+}
+
+// ── RENDER LIST ───────────────────────────────────────────────────
+let filterQuery = '';
+
+function filterList(q) {
+  filterQuery = q.toLowerCase();
+  renderList();
+}
+
+function renderList() {
+  electionState = loadElectionState(); // refresh
+  const container = document.getElementById('voterList');
+  const votedKeys = electionState.voters.map(v => v.key);
+
+  let filtered = registry;
+  if (filterQuery) {
+    filtered = registry.filter(v =>
+      v.name.toLowerCase().includes(filterQuery) ||
+      v.memberId.toLowerCase().includes(filterQuery)
+    );
+  }
+
+  document.getElementById('listCount').textContent = filtered.length;
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-list">${filterQuery ? 'No results found.' : 'No voters registered yet.'}</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((v, i) => {
+    const hasVoted = votedKeys.includes(v.key);
+    return `
+      <div class="voter-item">
+        <div class="vi-avatar">${v.firstName[0]}${v.lastName[0]}</div>
+        <div class="vi-info">
+          <div class="vi-name">${v.name}</div>
+          <div class="vi-id">ID: ${v.memberId} · ${v.department}</div>
+        </div>
+        <span class="vi-status ${hasVoted ? 'voted' : ''}">${hasVoted ? 'Voted' : 'Pending'}</span>
+      </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  electionState = loadElectionState();
+  const total   = registry.length;
+  const voted   = electionState.voters.filter(v => registry.find(r => r.key === v.key)).length;
+  const pending = total - voted;
+  document.getElementById('statTotal').textContent   = total;
+  document.getElementById('statVoted').textContent   = voted;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('listCount').textContent   = registry.length;
+}
+
+function clearForm() {
+  ['firstName','lastName','memberId','role','department'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('gender').value = '';
+}
+
+// ── EXPORT CSV ────────────────────────────────────────────────────
+function exportCSV() {
+  if (!registry.length) { showToast('No voters to export', 'error'); return; }
+  electionState = loadElectionState();
+  const votedKeys = electionState.voters.map(v => v.key);
+
+  const header = 'Name,Member ID,Gender,Role,Department,Registered At,Vote Status';
+  const rows = registry.map(v =>
+    `"${v.name}","${v.memberId}","${v.gender}","${v.role}","${v.department}","${new Date(v.registeredAt).toLocaleString()}","${votedKeys.includes(v.key) ? 'Voted' : 'Pending'}"`
+  );
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'voter_registry_2026.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('✓ CSV exported', 'success');
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────
+function adminAction(action) {
+  const pin = document.getElementById('adminPin').value;
+  if (pin !== '1234') { showToast('Incorrect admin PIN', 'error'); return; }
+  if (action === 'export') { exportCSV(); return; }
+  if (action === 'reset') {
+    if (!confirm('Clear ALL registered voters? This cannot be undone.')) return;
+    registry = [];
+    saveRegistry();
+    saveWhitelist({});
+    renderList(); updateStats();
+    showToast('Registry cleared', 'error');
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' '+type : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = '', 3200);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderList();
+updateStats();
+
+// Auto-refresh stats every 5s in case votes come in
+setInterval(() => { electionState = loadElectionState(); updateStats(); renderList(); }, 5000);
+</script>
+</body>
+</html>

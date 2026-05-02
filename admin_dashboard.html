@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — 2026 Elections</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:     #07090F;
+    --bg2:    #0D1018;
+    --bg3:    #121620;
+    --panel:  #0F1520;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00E5FF;
+    --accent2:#00B8CC;
+    --warn:   #FF6B35;
+    --green:  #00FF88;
+    --red:    #FF3B5C;
+    --gold:   #FFD700;
+    --text:   #D0D8E8;
+    --muted:  #485570;
+    --dim:    rgba(0,229,255,0.06);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── LOGIN SCREEN ── */
+  #loginScreen {
+    position: fixed; inset:0; z-index:1000;
+    background: var(--bg);
+    display: flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap: 0;
+  }
+
+  /* Scanline overlay on login */
+  #loginScreen::before {
+    content:'';
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,229,255,0.015) 2px,
+      rgba(0,229,255,0.015) 4px
+    );
+    pointer-events:none;
+  }
+
+  .login-box {
+    position:relative;
+    background: var(--panel);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 4px;
+    padding: 56px 48px;
+    width: 380px;
+    box-shadow: 0 0 60px rgba(0,229,255,0.08), inset 0 0 60px rgba(0,0,0,0.3);
+    animation: fadeUp 0.5s ease;
+  }
+
+  .login-box::before {
+    content:'';
+    position:absolute; top:0; left:24px; right:24px; height:1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .login-icon {
+    font-size:2.4rem;
+    text-align:center; margin-bottom:8px;
+    filter: drop-shadow(0 0 12px var(--accent));
+  }
+  .login-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size:2.2rem;
+    letter-spacing:3px;
+    color:var(--accent);
+    text-align:center;
+    margin-bottom:4px;
+    text-shadow: 0 0 20px rgba(0,229,255,0.4);
+  }
+  .login-sub {
+    font-size:0.78rem; color:var(--muted);
+    text-align:center; letter-spacing:2px; text-transform:uppercase;
+    margin-bottom:36px;
+  }
+
+  .login-label {
+    font-family:'Space Mono', monospace;
+    font-size:0.65rem; color:var(--accent2);
+    letter-spacing:2px; text-transform:uppercase;
+    margin-bottom:8px; display:block;
+  }
+  .login-input {
+    width:100%; padding:13px 16px;
+    background: var(--bg3);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius:3px;
+    color:var(--accent);
+    font-family:'Space Mono', monospace;
+    font-size:1.2rem; letter-spacing:8px;
+    text-align:center; outline:none;
+    margin-bottom:20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    caret-color: var(--accent);
+  }
+  .login-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+  }
+
+  .login-btn {
+    width:100%; padding:13px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius:3px;
+    color:var(--accent);
+    font-family:'Space Mono', monospace;
+    font-size:0.85rem; letter-spacing:3px; text-transform:uppercase;
+    cursor:pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    position:relative; overflow:hidden;
+  }
+  .login-btn::before {
+    content:'';
+    position:absolute; inset:0;
+    background: var(--accent);
+    transform: scaleX(0); transform-origin:left;
+    transition: transform 0.2s;
+    z-index:-1;
+  }
+  .login-btn:hover { color:var(--bg); box-shadow: 0 0 20px rgba(0,229,255,0.2); }
+  .login-btn:hover::before { transform:scaleX(1); }
+
+  .login-err {
+    text-align:center; margin-top:14px;
+    font-size:0.8rem; color:var(--red);
+    font-family:'Space Mono',monospace;
+    letter-spacing:1px; min-height:20px;
+    animation: shake 0.3s ease;
+  }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+  }
+
+  /* ── MAIN DASHBOARD ── */
+  #dashboard {
+    display:none;
+    flex-direction:column;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* Top bar */
+  .dash-topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 0 24px;
+    height: 52px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink:0;
+    position:relative; z-index:10;
+  }
+  .dash-topbar::after {
+    content:'';
+    position:absolute; bottom:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.3), transparent);
+  }
+
+  .tb-left { display:flex; align-items:center; gap:20px; }
+  .tb-logo {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.4rem; letter-spacing:3px;
+    color:var(--accent);
+    text-shadow: 0 0 14px rgba(0,229,255,0.4);
+  }
+  .tb-sep { width:1px; height:24px; background:var(--border); }
+
+  /* Tab buttons */
+  .tabs { display:flex; gap:2px; }
+  .tab-btn {
+    padding:6px 16px;
+    background:transparent;
+    border: 1px solid transparent;
+    border-radius:3px;
+    color:var(--muted);
+    font-family:'Barlow',sans-serif;
+    font-size:0.82rem; font-weight:600;
+    letter-spacing:1px; text-transform:uppercase;
+    cursor:pointer;
+    transition: all 0.2s;
+    display:flex; align-items:center; gap:7px;
+  }
+  .tab-btn .dot {
+    width:6px; height:6px; border-radius:50%;
+    background:var(--muted);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--dim);
+    border-color: rgba(0,229,255,0.2);
+    color:var(--accent);
+  }
+  .tab-btn.active .dot {
+    background:var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .tab-btn:hover:not(.active) { color:var(--text); border-color:var(--border); }
+
+  .tb-right { display:flex; align-items:center; gap:14px; }
+
+  /* Live indicator */
+  .live-badge {
+    display:flex; align-items:center; gap:6px;
+    font-family:'Space Mono',monospace;
+    font-size:0.68rem; color:var(--green);
+    letter-spacing:1px;
+  }
+  .live-dot {
+    width:7px; height:7px; border-radius:50%;
+    background:var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: livePulse 1.4s infinite;
+  }
+  @keyframes livePulse {
+    0%,100%{opacity:1;box-shadow:0 0 8px var(--green);}
+    50%{opacity:0.5;box-shadow:0 0 16px var(--green);}
+  }
+
+  /* Clock */
+  #clock {
+    font-family:'Space Mono',monospace;
+    font-size:0.75rem; color:var(--muted);
+    letter-spacing:2px;
+  }
+
+  .logout-btn {
+    padding:5px 12px;
+    background:transparent;
+    border:1px solid rgba(255,59,92,0.3);
+    border-radius:3px;
+    color:var(--red);
+    font-family:'Space Mono',monospace;
+    font-size:0.65rem; letter-spacing:2px; text-transform:uppercase;
+    cursor:pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .logout-btn:hover { background:rgba(255,59,92,0.08); box-shadow:0 0 10px rgba(255,59,92,0.15); }
+
+  /* Stats strip */
+  .stats-strip {
+    display:flex; gap:1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+    flex-shrink:0;
+  }
+  .stat-cell {
+    flex:1; padding:10px 20px;
+    background: var(--bg2);
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .sc-label {
+    font-family:'Space Mono',monospace;
+    font-size:0.58rem; color:var(--muted);
+    letter-spacing:2px; text-transform:uppercase;
+  }
+  .sc-val {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.6rem; line-height:1;
+    color:var(--text);
+  }
+  .sc-val.cyan  { color:var(--accent); text-shadow:0 0 12px rgba(0,229,255,0.3); }
+  .sc-val.green { color:var(--green);  text-shadow:0 0 12px rgba(0,255,136,0.3); }
+  .sc-val.warn  { color:var(--warn);   text-shadow:0 0 12px rgba(255,107,53,0.3); }
+  .sc-val.gold  { color:var(--gold);   text-shadow:0 0 12px rgba(255,215,0,0.3); }
+
+  /* Content area */
+  .content {
+    flex:1; overflow:hidden;
+    position:relative;
+  }
+
+  /* Panels */
+  .panel {
+    position:absolute; inset:0;
+    display:none;
+  }
+  .panel.active { display:flex; flex-direction:column; }
+
+  /* Split view (both iframes side by side) */
+  .split-view {
+    display:flex; flex:1; overflow:hidden; gap:1px; background:var(--border);
+  }
+  .split-pane {
+    flex:1; display:flex; flex-direction:column; overflow:hidden;
+    background:var(--bg);
+  }
+  .pane-header {
+    display:flex; align-items:center; gap:10px;
+    padding:8px 16px;
+    background:var(--bg3);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .pane-title {
+    font-family:'Space Mono',monospace;
+    font-size:0.65rem; color:var(--accent2);
+    letter-spacing:2px; text-transform:uppercase;
+  }
+  .pane-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .pane-dot.blue  { background:#3B82F6; box-shadow:0 0 6px #3B82F6; }
+  .pane-dot.gold  { background:var(--gold); box-shadow:0 0 6px var(--gold); }
+
+  .pane-actions { margin-left:auto; display:flex; gap:6px; }
+  .pane-action-btn {
+    padding:3px 10px;
+    background:transparent; border:1px solid var(--border);
+    border-radius:2px; color:var(--muted);
+    font-family:'Space Mono',monospace; font-size:0.6rem;
+    letter-spacing:1px; cursor:pointer;
+    transition: all 0.15s;
+  }
+  .pane-action-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+  .split-pane iframe {
+    flex:1; width:100%; border:none;
+    background:#fff;
+  }
+
+  /* Single iframe panels */
+  .single-panel { display:flex; flex-direction:column; height:100%; }
+  .single-panel iframe { flex:1; width:100%; border:none; }
+
+  /* Results panel */
+  .results-panel {
+    flex:1; overflow-y:auto; padding:24px;
+  }
+  .results-panel::-webkit-scrollbar { width:4px; }
+  .results-panel::-webkit-scrollbar-thumb { background:var(--border); }
+
+  .rp-section { margin-bottom:32px; animation:fadeUp 0.4s ease; }
+  .rp-pos-title {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.3rem; letter-spacing:2px;
+    color:var(--accent); margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .rp-pos-title::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg,rgba(0,229,255,0.2),transparent);
+  }
+
+  .result-row {
+    display:flex; align-items:center; gap:14px;
+    padding:12px 16px; margin-bottom:6px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:3px;
+    transition: border-color 0.2s;
+  }
+  .result-row.leader { border-color:rgba(255,215,0,0.3); background:rgba(255,215,0,0.04); }
+  .r-rank {
+    font-family:'Bebas Neue',sans-serif; font-size:1.4rem;
+    color:var(--muted); min-width:28px;
+  }
+  .result-row.leader .r-rank { color:var(--gold); text-shadow:0 0 10px rgba(255,215,0,0.4); }
+  .r-name { flex:1; font-weight:600; font-size:0.92rem; }
+  .r-bar-wrap { width:180px; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+  .r-bar { height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:3px; transition:width 1s ease; }
+  .result-row.leader .r-bar { background:linear-gradient(90deg,var(--gold),#fff9c4); }
+  .r-pct { font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--accent); min-width:40px; text-align:right; }
+  .r-votes { font-size:0.78rem; color:var(--muted); min-width:60px; text-align:right; }
+  .r-crown { font-size:1rem; }
+
+  /* Voters panel */
+  .voters-panel { flex:1; overflow-y:auto; padding:24px; }
+  .voters-panel::-webkit-scrollbar { width:4px; }
+  .voters-panel::-webkit-scrollbar-thumb { background:var(--border); }
+
+  .voters-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+    gap:10px;
+  }
+  .voter-card {
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:4px; padding:14px 16px;
+    display:flex; align-items:center; gap:12px;
+    transition: border-color 0.15s;
+    animation: fadeUp 0.3s ease;
+  }
+  .voter-card:hover { border-color:rgba(0,229,255,0.2); }
+  .vc-avatar {
+    width:36px; height:36px; border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent2),#1D4ED8);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.85rem; color:var(--bg);
+    font-family:'Space Mono',monospace;
+  }
+  .vc-info { flex:1; min-width:0; }
+  .vc-name { font-size:0.88rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vc-id { font-size:0.72rem; color:var(--muted); margin-top:2px; font-family:'Space Mono',monospace; }
+  .vc-badge {
+    font-size:0.62rem; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    padding:3px 8px; border-radius:2px; flex-shrink:0;
+  }
+  .vc-badge.voted { background:rgba(0,255,136,0.1); color:var(--green); border:1px solid rgba(0,255,136,0.2); }
+  .vc-badge.pending { background:rgba(255,107,53,0.1); color:var(--warn); border:1px solid rgba(255,107,53,0.2); }
+
+  .panel-toolbar {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 24px;
+    background:var(--bg3);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .pt-title {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.1rem; letter-spacing:2px; color:var(--text);
+  }
+  .pt-search {
+    margin-left:auto;
+    padding:6px 12px;
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:3px; color:var(--text);
+    font-family:'Barlow',sans-serif; font-size:0.82rem; outline:none;
+    width:200px;
+    transition: border-color 0.2s;
+  }
+  .pt-search:focus { border-color:var(--accent); }
+  .pt-search::placeholder { color:var(--muted); }
+  .pt-refresh {
+    padding:6px 14px;
+    background:transparent; border:1px solid var(--border);
+    border-radius:3px; color:var(--muted);
+    font-family:'Space Mono',monospace; font-size:0.65rem;
+    letter-spacing:1px; cursor:pointer;
+    transition: all 0.15s;
+  }
+  .pt-refresh:hover { border-color:var(--accent); color:var(--accent); }
+
+  .empty-state {
+    padding:60px 24px; text-align:center;
+    color:var(--muted); font-size:0.9rem;
+    font-family:'Space Mono',monospace; letter-spacing:1px;
+  }
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(10px)}
+    to  {opacity:1;transform:translateY(0)}
+  }
+
+  /* Scrollbar global */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-icon">🛡️</div>
+    <div class="login-title">Admin Access</div>
+    <div class="login-sub">2026 Elections — Control Centre</div>
+    <label class="login-label">Enter PIN</label>
+    <input class="login-input" type="password" id="pinInput" maxlength="6"
+           placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Authenticate →</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div id="dashboard" style="display:none;flex-direction:column;height:100vh;overflow:hidden;">
+
+  <!-- Top bar -->
+  <div class="dash-topbar">
+    <div class="tb-left">
+      <span class="tb-logo">ADMIN CTRL</span>
+      <div class="tb-sep"></div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('both')" id="tab-both">
+          <span class="dot"></span> Both Views
+        </button>
+        <button class="tab-btn" onclick="switchTab('registration')" id="tab-registration">
+          <span class="dot"></span> Registration
+        </button>
+        <button class="tab-btn" onclick="switchTab('ballot')" id="tab-ballot">
+          <span class="dot"></span> Ballot
+        </button>
+        <button class="tab-btn" onclick="switchTab('results')" id="tab-results">
+          <span class="dot"></span> Live Results
+        </button>
+        <button class="tab-btn" onclick="switchTab('voters')" id="tab-voters">
+          <span class="dot"></span> Voters
+        </button>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <div id="clock">--:--:--</div>
+      <button class="logout-btn" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stat-cell">
+      <span class="sc-label">Registered</span>
+      <span class="sc-val cyan" id="s-registered">0</span>
+    </div>
+    <div class="stat-cell">
+      <span class="sc-label">Votes Cast</span>
+      <span class="sc-val green" id="s-voted">0</span>
+    </div>
+    <div class="stat-cell">
+      <span class="sc-label">Pending</span>
+      <span class="sc-val warn" id="s-pending">0</span>
+    </div>
+    <div class="stat-cell">
+      <span class="sc-label">Turnout</span>
+      <span class="sc-val gold" id="s-turnout">0%</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- BOTH panel -->
+    <div class="panel active" id="panel-both">
+      <div class="split-view">
+        <div class="split-pane">
+          <div class="pane-header">
+            <span class="pane-dot blue"></span>
+            <span class="pane-title">Voter Registration Portal</span>
+            <div class="pane-actions">
+              <button class="pane-action-btn" onclick="reloadFrame('regFrame')">↺ Reload</button>
+              <button class="pane-action-btn" onclick="openFull('voter_registration.html')">⤢ Full</button>
+            </div>
+          </div>
+          <iframe id="regFrame" src="voter_registration.html" title="Voter Registration"></iframe>
+        </div>
+        <div class="split-pane">
+          <div class="pane-header">
+            <span class="pane-dot gold"></span>
+            <span class="pane-title">Election Ballot System</span>
+            <div class="pane-actions">
+              <button class="pane-action-btn" onclick="reloadFrame('ballotFrame')">↺ Reload</button>
+              <button class="pane-action-btn" onclick="openFull('election_2026.html')">⤢ Full</button>
+            </div>
+          </div>
+          <iframe id="ballotFrame" src="election_2026.html" title="Election Ballot"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTRATION panel -->
+    <div class="panel" id="panel-registration">
+      <div class="pane-header" style="border-bottom:1px solid var(--border);">
+        <span class="pane-dot blue"></span>
+        <span class="pane-title">Voter Registration Portal</span>
+        <div class="pane-actions">
+          <button class="pane-action-btn" onclick="reloadFrame('regFrameSingle')">↺ Reload</button>
+          <button class="pane-action-btn" onclick="openFull('voter_registration.html')">⤢ Open in Tab</button>
+        </div>
+      </div>
+      <div class="single-panel">
+        <iframe id="regFrameSingle" src="voter_registration.html" title="Voter Registration"></iframe>
+      </div>
+    </div>
+
+    <!-- BALLOT panel -->
+    <div class="panel" id="panel-ballot">
+      <div class="pane-header" style="border-bottom:1px solid var(--border);">
+        <span class="pane-dot gold"></span>
+        <span class="pane-title">Election Ballot System</span>
+        <div class="pane-actions">
+          <button class="pane-action-btn" onclick="reloadFrame('ballotFrameSingle')">↺ Reload</button>
+          <button class="pane-action-btn" onclick="openFull('election_2026.html')">⤢ Open in Tab</button>
+        </div>
+      </div>
+      <div class="single-panel">
+        <iframe id="ballotFrameSingle" src="election_2026.html" title="Election Ballot"></iframe>
+      </div>
+    </div>
+
+    <!-- RESULTS panel -->
+    <div class="panel" id="panel-results">
+      <div class="panel-toolbar">
+        <span class="pt-title">Live Results</span>
+        <button class="pt-refresh" onclick="renderResults()">↺ Refresh</button>
+      </div>
+      <div class="results-panel" id="resultsPanel">
+        <div class="empty-state">No votes recorded yet.</div>
+      </div>
+    </div>
+
+    <!-- VOTERS panel -->
+    <div class="panel" id="panel-voters">
+      <div class="panel-toolbar">
+        <span class="pt-title">Voter Registry</span>
+        <input class="pt-search" type="text" placeholder="Search name or ID…" oninput="filterVoters(this.value)">
+        <button class="pt-refresh" onclick="renderVoters()">↺ Refresh</button>
+      </div>
+      <div class="voters-panel" id="votersPanel">
+        <div class="empty-state">No voters registered.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── POSITIONS (mirror from election file) ──
+const POSITIONS = [
+  { id:'vice_chair',  name:'Vice Chairperson',         candidates:['Merkel Osiko'] },
+  { id:'sec_gen',     name:'Secretary General',         candidates:['Denish Opere','Eric Okello'] },
+  { id:'org_sec',     name:'Organizing Secretary',      candidates:['John Okoth'] },
+  { id:'treasury',    name:'Treasurer',                 candidates:['Stephen Otieno','Collins Odhiambo'] },
+  { id:'pr',          name:'Public Relations Officer',  candidates:['Dancun Ototo','Derrick Nyangaga'] }
+];
+
+const ADMIN_PIN       = '1234';
+const ELECTION_KEY    = 'electionState2026';
+const REGISTRY_KEY    = 'voterRegistry2026';
+
+// ── LOGIN ──────────────────────────────────────────────────────────
+function doLogin() {
+  const pin = document.getElementById('pinInput').value;
+  if (pin === ADMIN_PIN) {
+    document.getElementById('loginScreen').style.display = 'none';
+    const dash = document.getElementById('dashboard');
+    dash.style.display = 'flex';
+    startClock();
+    startAutoRefresh();
+    updateStats();
+  } else {
+    const err = document.getElementById('loginErr');
+    err.textContent = 'ACCESS DENIED — Incorrect PIN';
+    document.getElementById('pinInput').value = '';
+    setTimeout(() => err.textContent = '', 3000);
+  }
+}
+
+function logout() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('pinInput').value = '';
+}
+
+// ── CLOCK ──────────────────────────────────────────────────────────
+function startClock() {
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString('en-GB', {hour12:false});
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// ── TABS ───────────────────────────────────────────────────────────
+let activeTab = 'both';
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  activeTab = tab;
+  if (tab === 'results') renderResults();
+  if (tab === 'voters')  renderVoters();
+}
+
+// ── DATA ───────────────────────────────────────────────────────────
+function getElectionState() {
+  try { const r = localStorage.getItem(ELECTION_KEY); return r ? JSON.parse(r) : {votes:{},voters:[]}; } catch(e){ return {votes:{},voters:[]}; }
+}
+function getRegistry() {
+  try { const r = localStorage.getItem(REGISTRY_KEY); return r ? JSON.parse(r) : []; } catch(e){ return []; }
+}
+
+// ── STATS ──────────────────────────────────────────────────────────
+function updateStats() {
+  const es  = getElectionState();
+  const reg = getRegistry();
+  const total   = reg.length;
+  const voted   = es.voters.length;
+  const pending = Math.max(0, total - voted);
+  const turnout = total > 0 ? Math.round((voted/total)*100) : 0;
+
+  document.getElementById('s-registered').textContent = total;
+  document.getElementById('s-voted').textContent      = voted;
+  document.getElementById('s-pending').textContent    = pending;
+  document.getElementById('s-turnout').textContent    = turnout+'%';
+}
+
+// ── RESULTS ────────────────────────────────────────────────────────
+function renderResults() {
+  const es = getElectionState();
+  const container = document.getElementById('resultsPanel');
+
+  const hasVotes = Object.keys(es.votes).length > 0;
+  if (!hasVotes) {
+    container.innerHTML = '<div class="empty-state">No votes recorded yet.</div>'; return;
+  }
+
+  container.innerHTML = POSITIONS.map(pos => {
+    const posVotes = es.votes[pos.id] || {};
+    const total = Object.values(posVotes).reduce((a,b)=>a+b,0);
+    const sorted = pos.candidates.map(c => ({ name:c, votes:posVotes[c]||0 }))
+                   .sort((a,b) => b.votes - a.votes);
+    const leader = sorted[0]?.name;
+
+    const rows = sorted.map((c, i) => {
+      const pct = total > 0 ? Math.round((c.votes/total)*100) : 0;
+      const isLeader = total > 0 && c.name === leader;
+      return `
+        <div class="result-row ${isLeader?'leader':''}">
+          <span class="r-rank">${isLeader ? '👑' : (i+1)}</span>
+          <span class="r-name">${c.name}</span>
+          <div class="r-bar-wrap"><div class="r-bar" style="width:${pct}%"></div></div>
+          <span class="r-pct">${pct}%</span>
+          <span class="r-votes">${c.votes} vote${c.votes!==1?'s':''}</span>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="rp-section">
+        <div class="rp-pos-title">${pos.name}</div>
+        ${rows || '<div style="color:var(--muted);font-size:0.85rem;padding:8px 0">No votes yet</div>'}
+      </div>`;
+  }).join('');
+}
+
+// ── VOTERS ─────────────────────────────────────────────────────────
+let voterFilter = '';
+
+function filterVoters(q) {
+  voterFilter = q.toLowerCase();
+  renderVoters();
+}
+
+function renderVoters() {
+  const reg = getRegistry();
+  const es  = getElectionState();
+  const votedKeys = es.voters.map(v => v.key);
+
+  let list = reg;
+  if (voterFilter) {
+    list = reg.filter(v =>
+      v.name.toLowerCase().includes(voterFilter) ||
+      v.memberId.toLowerCase().includes(voterFilter)
+    );
+  }
+
+  const container = document.getElementById('votersPanel');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state">${voterFilter ? 'No results.' : 'No voters registered.'}</div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="voters-grid">${
+    list.map(v => {
+      const hasVoted = votedKeys.includes(v.key);
+      const initials = (v.firstName?.[0]||'') + (v.lastName?.[0]||'');
+      return `
+        <div class="voter-card">
+          <div class="vc-avatar">${initials.toUpperCase()}</div>
+          <div class="vc-info">
+            <div class="vc-name">${v.name}</div>
+            <div class="vc-id">${v.memberId}</div>
+          </div>
+          <span class="vc-badge ${hasVoted?'voted':'pending'}">${hasVoted?'Voted':'Pending'}</span>
+        </div>`;
+    }).join('')
+  }</div>`;
+}
+
+// ── UTILITIES ──────────────────────────────────────────────────────
+function reloadFrame(id) {
+  const f = document.getElementById(id);
+  if (f) f.src = f.src;
+}
+
+function openFull(file) {
+  window.open(file, '_blank');
+}
+
+// ── AUTO-REFRESH ───────────────────────────────────────────────────
+function startAutoRefresh() {
+  setInterval(() => {
+    updateStats();
+    if (activeTab === 'results') renderResults();
+    if (activeTab === 'voters')  renderVoters();
+  }, 4000);
+}
+
+// Allow Enter key on PIN
+document.getElementById('pinInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>

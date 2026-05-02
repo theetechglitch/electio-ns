@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Election System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --dark: #0E1117;
+    --dark2: #161B26;
+    --dark3: #1E2535;
+    --card: #1A2033;
+    --border: rgba(201,168,76,0.18);
+    --text: #E8E8F0;
+    --muted: #8892A4;
+    --green: #2ECC71;
+    --red: #E74C3C;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background decoration */
+  body::before {
+    content:'';
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,76,0.10) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 90% 90%, rgba(201,168,76,0.06) 0%, transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+
+  .wrapper { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:0 16px 60px; }
+
+  /* Header */
+  header {
+    text-align:center;
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .emblem {
+    width:72px; height:72px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin: 0 auto 18px;
+    font-size:32px;
+    box-shadow: 0 0 40px rgba(201,168,76,0.25);
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--gold-light);
+    letter-spacing:1px;
+    line-height:1.2;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-top:8px;
+    font-size:0.95rem;
+    letter-spacing:2px;
+    text-transform: uppercase;
+  }
+
+  /* Voter registration gate */
+  #gate {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    max-width:460px;
+    margin: 0 auto 40px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: fadeUp 0.5s ease;
+  }
+  #gate h2 {
+    font-family:'Playfair Display',serif;
+    color:var(--gold);
+    margin-bottom:8px;
+    font-size:1.4rem;
+  }
+  #gate p { color:var(--muted); font-size:0.9rem; margin-bottom:24px; }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:6px; letter-spacing:1px; text-transform:uppercase; }
+  .field input {
+    width:100%; padding:12px 14px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    font-size:0.95rem;
+    outline:none;
+    transition: border 0.2s;
+  }
+  .field input:focus { border-color: var(--gold); }
+
+  .btn {
+    width:100%; padding:13px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    border:none; border-radius:8px;
+    color: var(--dark);
+    font-family:'DM Sans',sans-serif;
+    font-weight:700; font-size:1rem;
+    cursor:pointer;
+    letter-spacing:0.5px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:hover { opacity:0.9; transform:translateY(-1px); }
+  .btn:active { transform:translateY(0); }
+
+  /* Main ballot */
+  #ballot { display:none; animation: fadeUp 0.5s ease; }
+
+  .voter-banner {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius:10px;
+    padding:14px 20px;
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:32px;
+    font-size:0.9rem;
+  }
+  .voter-avatar {
+    width:38px; height:38px; border-radius:50%;
+    background: linear-gradient(135deg,var(--gold),var(--gold-light));
+    display:flex; align-items:center; justify-content:center;
+    color:var(--dark); font-weight:700; font-size:1rem; flex-shrink:0;
+  }
+  .voter-info strong { color:var(--gold-light); }
+  .voter-info span { color:var(--muted); font-size:0.82rem; display:block; }
+
+  .section-title {
+    font-family:'Playfair Display',serif;
+    font-size:0.78rem;
+    color:var(--gold);
+    letter-spacing:3px;
+    text-transform:uppercase;
+    margin-bottom:20px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+
+  /* Position cards */
+  .position-block { margin-bottom:36px; }
+
+  .position-header {
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:16px;
+  }
+  .pos-badge {
+    background: linear-gradient(135deg,var(--gold),var(--gold-light));
+    color:var(--dark);
+    font-weight:700; font-size:0.7rem;
+    letter-spacing:1.5px; text-transform:uppercase;
+    padding:4px 10px; border-radius:20px;
+    white-space:nowrap;
+  }
+  .pos-name {
+    font-family:'Playfair Display',serif;
+    font-size:1.15rem;
+    color:var(--text);
+  }
+
+  .candidates-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap:12px;
+  }
+
+  .candidate-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius:12px;
+    padding:20px 16px;
+    cursor:pointer;
+    transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    position:relative;
+    user-select:none;
+  }
+  .candidate-card:hover {
+    border-color: rgba(201,168,76,0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .candidate-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(201,168,76,0.10), rgba(201,168,76,0.04));
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.12), 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .candidate-card.selected::after {
+    content:'✓';
+    position:absolute; top:12px; right:14px;
+    width:22px; height:22px; border-radius:50%;
+    background: var(--gold);
+    color:var(--dark);
+    font-size:0.75rem; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cand-avatar {
+    width:48px; height:48px; border-radius:50%;
+    background: linear-gradient(135deg, var(--dark3), var(--dark2));
+    border: 2px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.25rem;
+    margin-bottom:12px;
+    font-family:'Playfair Display',serif;
+    color:var(--gold-light);
+    font-weight:700;
+  }
+  .cand-name {
+    font-weight:500;
+    font-size:0.95rem;
+    line-height:1.3;
+    text-transform:capitalize;
+  }
+  .cand-number {
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+
+  /* Submit area */
+  .submit-area {
+    margin-top:40px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius:14px;
+    padding:28px;
+  }
+  .submit-area h3 {
+    font-family:'Playfair Display',serif;
+    color:var(--gold-light);
+    margin-bottom:6px;
+  }
+  .submit-area p { color:var(--muted); font-size:0.88rem; margin-bottom:20px; }
+  .progress-bar-wrap {
+    background:var(--dark3);
+    border-radius:20px;
+    height:8px;
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  .progress-bar {
+    height:100%;
+    background: linear-gradient(90deg,var(--gold),var(--gold-light));
+    border-radius:20px;
+    transition: width 0.4s ease;
+    width:0%;
+  }
+  .progress-label { font-size:0.82rem; color:var(--muted); margin-bottom:20px; }
+
+  #submitBtn { max-width:300px; }
+  #submitBtn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+  /* Results */
+  #results { display:none; animation: fadeUp 0.5s ease; }
+  #results h2 {
+    font-family:'Playfair Display',serif;
+    color:var(--gold-light);
+    font-size:2rem;
+    text-align:center;
+    margin-bottom:8px;
+  }
+  .results-sub { text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:40px; }
+
+  .result-block { margin-bottom:36px; }
+  .result-pos-name {
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem;
+    color:var(--gold);
+    margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .result-row {
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:10px;
+    padding:12px 16px;
+    background:var(--card);
+    border-radius:10px;
+    border: 1px solid var(--border);
+  }
+  .result-row.winner { border-color:var(--gold); background:rgba(201,168,76,0.07); }
+  .result-row.winner .r-name { color:var(--gold-light); }
+  .r-name { flex:1; font-size:0.92rem; font-weight:500; }
+  .r-bar-wrap { width:140px; height:8px; background:var(--dark3); border-radius:20px; overflow:hidden; }
+  .r-bar { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:20px; transition:width 0.8s ease; width:0%; }
+  .result-row.winner .r-bar { background:linear-gradient(90deg,#F0D080,#fff9c4); }
+  .r-pct { font-size:0.88rem; font-weight:600; color:var(--gold); min-width:36px; text-align:right; }
+  .r-votes { font-size:0.78rem; color:var(--muted); min-width:50px; text-align:right; }
+  .crown { font-size:1rem; }
+
+  .admin-link {
+    text-align:center; margin-top:40px;
+    font-size:0.82rem; color:var(--muted);
+    cursor:pointer; text-decoration:underline;
+  }
+
+  /* Admin panel */
+  #adminPanel {
+    display:none;
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:28px; margin-top:30px; animation:fadeUp 0.4s ease;
+  }
+  #adminPanel h3 { font-family:'Playfair Display',serif; color:var(--gold); margin-bottom:18px; }
+  .admin-stat {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; border-bottom:1px solid var(--border);
+    font-size:0.9rem;
+  }
+  .admin-stat:last-of-type { border:none; }
+  .admin-stat span { color:var(--muted); }
+  .admin-stat strong { color:var(--gold-light); }
+  .admin-btns { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+  .admin-btns .btn { width:auto; flex:1; min-width:120px; font-size:0.85rem; padding:10px; }
+  .btn-danger { background: linear-gradient(135deg,var(--red),#c0392b) !important; color:#fff !important; }
+
+  /* Toast */
+  #toast {
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--dark3); border:1px solid var(--gold);
+    color:var(--gold-light); padding:12px 24px;
+    border-radius:40px; font-size:0.9rem;
+    opacity:0; transition:opacity 0.3s, transform 0.3s;
+    pointer-events:none; z-index:999; white-space:nowrap;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* Confirmation modal */
+  #modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+    z-index:100; align-items:center; justify-content:center;
+  }
+  #modal-overlay.show { display:flex; }
+  .modal {
+    background:var(--dark2); border:1px solid var(--gold);
+    border-radius:16px; padding:32px; max-width:420px; width:90%;
+    animation:fadeUp 0.3s ease;
+  }
+  .modal h3 { font-family:'Playfair Display',serif; color:var(--gold-light); margin-bottom:10px; }
+  .modal p { color:var(--muted); font-size:0.9rem; margin-bottom:24px; }
+  .modal-summary { margin-bottom:20px; }
+  .modal-row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
+  .modal-row:last-child { border:none; }
+  .modal-row span:first-child { color:var(--muted); }
+  .modal-row span:last-child { color:var(--gold-light); font-weight:500; }
+  .modal-btns { display:flex; gap:10px; }
+  .modal-btns .btn { flex:1; }
+  .btn-outline {
+    background:transparent !important;
+    border:1px solid var(--border) !important;
+    color:var(--muted) !important;
+  }
+  .btn-outline:hover { border-color:var(--gold) !important; color:var(--gold-light) !important; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(18px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div id="modal-overlay">
+  <div class="modal">
+    <h3>Confirm Your Vote</h3>
+    <p>Please review your selections before submitting. This action cannot be undone.</p>
+    <div class="modal-summary" id="modalSummary"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeModal()">Go Back</button>
+      <button class="btn" onclick="finalSubmit()">Submit Vote</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+  <header>
+    <div class="emblem">🏛️</div>
+    <h1>Community Elections</h1>
+    <p class="subtitle">Official Ballot System · 2025</p>
+  </header>
+
+  <!-- Gate -->
+  <div id="gate">
+    <h2>Voter Registration</h2>
+    <p>Enter your details to access the ballot. Each member may vote once.</p>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="voterName" placeholder="e.g. Jane Akinyi" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Member ID / Phone No.</label>
+      <input type="text" id="voterId" placeholder="e.g. 0712345678" autocomplete="off">
+    </div>
+    <button class="btn" onclick="registerVoter()">Access Ballot →</button>
+  </div>
+
+  <!-- Ballot -->
+  <div id="ballot">
+    <div class="voter-banner">
+      <div class="voter-avatar" id="voterInitial"></div>
+      <div class="voter-info">
+        <strong id="voterDisplayName"></strong>
+        <span>Authenticated Voter · Cast your ballot below</span>
+      </div>
+    </div>
+
+    <p class="section-title">Official Ballot — Select One Candidate Per Position</p>
+
+    <div id="positionsContainer"></div>
+
+    <div class="submit-area">
+      <h3>Review & Submit</h3>
+      <p>You must vote in all positions before submitting.</p>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel">0 of 5 positions completed</div>
+      <button class="btn" id="submitBtn" disabled onclick="openModal()">Cast My Vote →</button>
+    </div>
+
+    <div class="admin-link" onclick="toggleAdmin()">⚙ Admin Panel</div>
+    <div id="adminPanel">
+      <h3>Admin Dashboard</h3>
+      <div class="admin-stat"><span>Total Votes Cast</span><strong id="adminTotal">0</strong></div>
+      <div class="admin-stat"><span>Registered Voters</span><strong id="adminVoters">0</strong></div>
+      <div class="admin-stat"><span>Election Status</span><strong id="adminStatus">Open</strong></div>
+      <div class="admin-btns">
+        <button class="btn" onclick="viewResults()">View Live Results</button>
+        <button class="btn btn-danger" onclick="resetElection()">Reset Election</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <h2>Live Results</h2>
+    <p class="results-sub">Results update in real-time as votes are cast</p>
+    <div id="resultsContainer"></div>
+    <div style="text-align:center;margin-top:30px;">
+      <button class="btn" style="max-width:220px" onclick="backToBallot()">← Back to Ballot</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const POSITIONS = [
+  {
+    id: 'vice_chair',
+    name: 'Vice Chairperson',
+    candidates: ['Merkel Osiko']
+  },
+  {
+    id: 'sec_gen',
+    name: 'Secretary General',
+    candidates: ['Denish Opere', 'Eric Okello']
+  },
+  {
+    id: 'org_sec',
+    name: 'Organizing Secretary',
+    candidates: ['John Okoth']
+  },
+  {
+    id: 'treasury',
+    name: 'Treasurer',
+    candidates: ['Stephen Otieno', 'Collins Odhiambo']
+  },
+  {
+    id: 'pr',
+    name: 'Public Relations Officer',
+    candidates: ['Dancun Ototo', 'Derrick Nyangaga']
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('electionState2025');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { votes: {}, voters: [] };
+}
+
+function saveState() {
+  try { localStorage.setItem('electionState2025', JSON.stringify(state)); } catch(e) {}
+}
+
+let currentVoter = null;
+let currentSelections = {};
+
+// ── VOTER GATE ────────────────────────────────────────────────────
+function registerVoter() {
+  const name = document.getElementById('voterName').value.trim();
+  const id   = document.getElementById('voterId').value.trim();
+  if (!name || !id) { showToast('Please fill in both fields'); return; }
+
+  const voterKey = id.toLowerCase().replace(/\s+/g,'');
+  if (state.voters.find(v => v.key === voterKey)) {
+    showToast('⚠ This ID has already voted'); return;
+  }
+
+  currentVoter = { name, id, key: voterKey };
+  document.getElementById('gate').style.display = 'none';
+  showBallot();
+}
+
+// ── BALLOT ────────────────────────────────────────────────────────
+function showBallot() {
+  document.getElementById('ballot').style.display = 'block';
+  document.getElementById('voterInitial').textContent = currentVoter.name[0].toUpperCase();
+  document.getElementById('voterDisplayName').textContent = currentVoter.name;
+
+  const container = document.getElementById('positionsContainer');
+  container.innerHTML = '';
+
+  POSITIONS.forEach((pos, pi) => {
+    const block = document.createElement('div');
+    block.className = 'position-block';
+
+    const header = `
+      <div class="position-header">
+        <span class="pos-badge">Position ${pi+1}</span>
+        <span class="pos-name">${pos.name}</span>
+      </div>`;
+
+    const grid = pos.candidates.map((c, ci) => `
+      <div class="candidate-card" id="card-${pos.id}-${ci}"
+           onclick="selectCandidate('${pos.id}','${ci}','${c}')">
+        <div class="cand-avatar">${c[0]}</div>
+        <div class="cand-name">${c}</div>
+        <div class="cand-number">Candidate No. ${ci+1}</div>
+      </div>`).join('');
+
+    block.innerHTML = header + `<div class="candidates-grid">${grid}</div>`;
+    container.appendChild(block);
+  });
+
+  updateProgress();
+}
+
+function selectCandidate(posId, candIdx, candName) {
+  // Deselect previous in same position
+  POSITIONS.find(p=>p.id===posId).candidates.forEach((_,i) => {
+    const card = document.getElementById(`card-${posId}-${i}`);
+    if (card) card.classList.remove('selected');
+  });
+
+  document.getElementById(`card-${posId}-${candIdx}`).classList.add('selected');
+  currentSelections[posId] = { idx: candIdx, name: candName };
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = POSITIONS.length;
+  const done  = Object.keys(currentSelections).length;
+  const pct   = Math.round((done/total)*100);
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${done} of ${total} positions completed`;
+  document.getElementById('submitBtn').disabled = done < total;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────
+function openModal() {
+  const summary = document.getElementById('modalSummary');
+  summary.innerHTML = POSITIONS.map(p => {
+    const sel = currentSelections[p.id];
+    return `<div class="modal-row"><span>${p.name}</span><span>${sel ? sel.name : '-'}</span></div>`;
+  }).join('');
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+function finalSubmit() {
+  closeModal();
+
+  // Record votes
+  POSITIONS.forEach(p => {
+    const sel = currentSelections[p.id];
+    if (!state.votes[p.id]) state.votes[p.id] = {};
+    if (!state.votes[p.id][sel.name]) state.votes[p.id][sel.name] = 0;
+    state.votes[p.id][sel.name]++;
+  });
+
+  state.voters.push(currentVoter);
+  saveState();
+
+  document.getElementById('ballot').style.display = 'none';
+  showToast('✓ Vote submitted successfully!');
+  showResults();
+}
+
+// ── RESULTS ───────────────────────────────────────────────────────
+function showResults() {
+  document.getElementById('results').style.display = 'block';
+  renderResults();
+}
+
+function renderResults() {
+  const container = document.getElementById('resultsContainer');
+  container.innerHTML = '';
+  const totalVoters = state.voters.length;
+
+  POSITIONS.forEach(pos => {
+    const block = document.createElement('div');
+    block.className = 'result-block';
+
+    const posVotes = state.votes[pos.id] || {};
+    const totPosVotes = Object.values(posVotes).reduce((a,b)=>a+b,0);
+
+    // Sort candidates by votes desc
+    const sorted = pos.candidates.map(c => ({
+      name: c,
+      votes: posVotes[c] || 0
+    })).sort((a,b) => b.votes - a.votes);
+
+    const winnerName = sorted[0]?.name;
+
+    const rows = sorted.map(c => {
+      const pct = totPosVotes > 0 ? Math.round((c.votes/totPosVotes)*100) : 0;
+      const isWinner = totPosVotes > 0 && c.name === winnerName;
+      return `
+        <div class="result-row ${isWinner ? 'winner' : ''}">
+          ${isWinner ? '<span class="crown">👑</span>' : '<span style="width:20px;display:inline-block"></span>'}
+          <span class="r-name">${c.name}</span>
+          <div class="r-bar-wrap"><div class="r-bar" style="width:${pct}%"></div></div>
+          <span class="r-pct">${pct}%</span>
+          <span class="r-votes">${c.votes} vote${c.votes!==1?'s':''}</span>
+        </div>`;
+    }).join('');
+
+    block.innerHTML = `
+      <div class="result-pos-name">
+        <span class="pos-badge" style="font-size:0.68rem">Position</span>
+        ${pos.name}
+      </div>
+      ${rows}`;
+    container.appendChild(block);
+  });
+}
+
+function backToBallot() {
+  document.getElementById('results').style.display = 'none';
+  if (document.getElementById('ballot').style.display !== 'none') return;
+  // Re-show gate for new voter
+  currentVoter = null;
+  currentSelections = {};
+  document.getElementById('voterName').value = '';
+  document.getElementById('voterId').value = '';
+  document.getElementById('gate').style.display = 'block';
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────
+function toggleAdmin() {
+  const panel = document.getElementById('adminPanel');
+  const open  = panel.style.display === 'block';
+  if (!open) {
+    const pin = prompt('Enter admin PIN:');
+    if (pin !== '1234') { showToast('Incorrect PIN'); return; }
+  }
+  panel.style.display = open ? 'none' : 'block';
+  document.getElementById('adminTotal').textContent  = state.voters.length;
+  document.getElementById('adminVoters').textContent = state.voters.length;
+}
+
+function viewResults() {
+  document.getElementById('ballot').style.display = 'none';
+  showResults();
+}
+
+function resetElection() {
+  if (!confirm('Reset ALL votes? This cannot be undone.')) return;
+  state = { votes:{}, voters:[] };
+  saveState();
+  showToast('Election data reset');
+  document.getElementById('adminPanel').style.display = 'none';
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
